@@ -1,0 +1,481 @@
+\documentclass[11pt,a4paper]{report}
+
+% ==============================================================================
+% PAQUETES FUNDAMENTALES Y CONFIGURACIÓN REGIONAL
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+% Paquetes gráficos y visuales
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+% Configuración de hipervínculos
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=teal!80!black,
+    urlcolor=blue!70!black,
+    citecolor=teal,
+    pdftitle={Manual de Usuario y Despliegue - AgriSmart IoT},
+    pdfauthor={AgriSmart IoT - Equipo de Operaciones},
+    pdfsubject={Guía práctica para personas sin conocimientos de programación}
+}
+
+% ==============================================================================
+% DEFINICIÓN DE COLORES CORPORATIVOS Y ESTILOS
+% ==============================================================================
+\definecolor{agrigreen}{RGB}{34, 112, 62}
+\definecolor{agridark}{RGB}{24, 43, 30}
+\definecolor{agrilight}{RGB}{240, 248, 242}
+\definecolor{codebg}{RGB}{245, 247, 248}
+\definecolor{boxborder}{RGB}{180, 215, 190}
+
+% Configuración de cajas de texto didácticas
+\newtcolorbox{alerta}[1][]{
+    enhanced,
+    colback=agrilight,
+    colframe=agrigreen,
+    arc=3mm,
+    boxrule=1pt,
+    leftrule=5mm,
+    title=\textbf{#1},
+    coltitle=agridark,
+    fonttitle=\bfseries,
+    breakable,
+    before skip=10pt,
+    after skip=10pt
+}
+
+\newtcolorbox{cuadrocomando}{
+    colback=codebg,
+    colframe=gray!40,
+    arc=2mm,
+    boxrule=0.8pt,
+    fontupper=\small\ttfamily,
+    breakable,
+    left=4mm,
+    right=4mm,
+    top=3mm,
+    bottom=3mm
+}
+
+% Formato de títulos y encabezados
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{agrigreen}}
+  {\filleft\Huge\thechapter}
+  {1ex}
+  {\titlerule\vspace{1ex}\huge\color{agridark}}
+  [\vspace{1ex}\titlerule]
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}AgriSmart IoT - Manual de Operación y Puesta en Marcha}
+\fancyhead[R]{\small\color{gray}Modo 100\% Offline}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ==============================================================================
+% INICIO DEL DOCUMENTO
+% ==============================================================================
+\begin{document}
+
+% ------------------------------------------------------------------------------
+% PORTADA
+% ------------------------------------------------------------------------------
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    
+    {\Huge \bfseries \color{agrigreen} AGRISMART IoT}\\[0.4cm]
+    {\Large \bfseries \color{agridark} Monitoreo Agroambiental en Entornos Rurales Offline}\\[1.5cm]
+    
+    \rule{0.8\textwidth}{1.5pt}\\[0.8cm]
+    {\LARGE \bfseries MANUAL DE USUARIO Y PUESTA EN MARCHA EN SERVIDOR}\\[0.3cm]
+    {\large Guía paso a paso ilustrada para personas sin conocimientos de programación}\\[0.8cm]
+    \rule{0.8\textwidth}{1.5pt}\\[2.5cm]
+    
+    \begin{tcolorbox}[colback=agrilight, colframe=agrigreen, width=0.85\textwidth, arc=2mm]
+        \centering
+        \textbf{Propósito del Manual:}\\
+        Enseñar a administradores de finca, agrónomos y operarios de campo cómo encender el sistema en la computadora de la finca, conectar la antena y los sensores, y usar la aplicación en el celular sin depender de conexión a Internet.
+    \end{tcolorbox}
+    
+    \vfill
+    
+    {\large \textbf{Versión del Sistema:} 1.2.0 (Producción Air-Gapped)}\\
+    {\large \textbf{Entorno de Operación:} Red Local LAN / Wi-Fi de Finca}\\
+    {\large \textbf{Fecha:} Noviembre de 2026}
+    
+    \vspace*{1cm}
+\end{titlepage}
+
+% ------------------------------------------------------------------------------
+% TABLA DE CONTENIDOS
+% ------------------------------------------------------------------------------
+\tableofcontents
+\newpage
+
+% ==============================================================================
+% CAPÍTULO 1: INTRODUCCIÓN AL SISTEMA
+% ==============================================================================
+\chapter{¿Qué es AgriSmart y cómo funciona?}
+
+\section{Propósito de la Plataforma}
+\textbf{AgriSmart IoT} es un sistema diseñado para cuidar los cultivos mediante la medición automática de las condiciones del suelo y del ambiente.
+
+A diferencia de los sistemas tradicionales de ciudad, AgriSmart está construido específicamente para el campo profundo: **funciona 100\% desconectado de Internet (modo Air-Gapped)**. No requiere pagos mensuales de telefonía móvil, saldo de datos, antenas satelitales costosas ni servidores en la nube. Todo el sistema vive y procesa la información de forma privada dentro de la finca.
+
+\section{Variables Agronómicas Monitoreadas}
+Los sensores ubicados en las parcelas transmiten las siguientes variables críticas:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Humedad del Suelo (\%):} Permite saber con exactitud si las raíces tienen agua suficiente o si es momento de encender el riego.
+    \item \textbf{Temperatura del Suelo / Sustrato ($^\circ$C):} Vital para vigilar la fermentación en pilas de compostaje y la absorción de nutrientes en las raíces.
+    \item \textbf{Temperatura y Humedad del Aire ($^\circ$C / \%):} Registra el microclima alrededor de las plantas para prever heladas o golpes de calor.
+    \item \textbf{Acidez y pH del Agua de Riego:} Controla que el agua y el fertirriego no quemen la planta ni bloqueen la asimilación de minerales.
+    \item \textbf{Voltaje de Batería de los Nodos (V):} Indica cuánta energía le queda a cada caja sensora para planificar el mantenimiento.
+\end{itemize}
+
+\section{El Viaje de los Datos: Del Cultivo al Celular}
+La información viaja en 4 etapas sencillas:
+
+\begin{figure}[h!]
+\centering
+\begin{tcolorbox}[colback=white, colframe=agrigreen, width=0.95\textwidth, arc=2mm]
+\small
+\textbf{Paso 1: Sensores en la Tierra}\\
+Miden las raíces y el ambiente cada 15 minutos y emiten un paquete de datos por ondas de radio LoRa.\\
+\centering $\Downarrow$ \textit{(Alcance de 3 a 10 kilómetros por el aire)}\\
+\raggedright
+\textbf{Paso 2: Antena Receptora (Gateway en poste o tejado)}\\
+Captura las ondas de radio de todos los sensores y las convierte a una señal digital que envía por cable de red.\\
+\centering $\Downarrow$ \textit{(Cable de red Ethernet hacia el router)}\\
+\raggedright
+\textbf{Paso 3: Servidor Central (Computadora de la oficina)}\\
+Recibe los datos, los valida, calcula alertas y los almacena en su base de datos permanente.\\
+\centering $\Downarrow$ \textit{(Señal Wi-Fi local de la finca, sin consumir internet)}\\
+\raggedright
+\textbf{Paso 4: Teléfonos y Tablets de los Operarios}\\
+La aplicación móvil se conecta al Wi-Fi de la oficina y grafica al instante el estado del cultivo.
+\end{tcolorbox}
+\caption{Esquema de comunicación de AgriSmart IoT.}
+\end{figure}
+
+\newpage
+
+% ==============================================================================
+% CAPÍTULO 2: HERRAMIENTAS UTILIZADAS
+% ==============================================================================
+\chapter{Herramientas del Sistema explicadas de forma sencilla}
+
+En la documentación técnica aparecen términos en inglés. A continuación se explica qué significa cada uno usando comparaciones sencillas del campo y de la vida diaria:
+
+\begin{table}[h!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.4}
+\begin{tabularx}{\textwidth}{p{3.2cm} X p{4.2cm}}
+\toprule
+\textbf{Herramienta} & \textbf{¿Qué es en el sistema?} & \textbf{Analogía de la vida real} \\
+\midrule
+\textbf{Ubuntu Linux} & El sistema operativo que se instala en el computador central en vez de Windows. & Es como el tractor de la finca: no tiene adornos innecesarios, pero es sumamente fuerte y no se traba nunca. \\
+\textbf{Docker} & Una tecnología que empaqueta todo el programa dentro de compartimentos cerrados. & Es como un contenedor hermético: viene todo armado de fábrica y listo para encenderse. \\
+\textbf{Docker Compose} & El programa que enciende todos los módulos juntos en el orden debido. & La llave o interruptor maestro del generador de la finca. \\
+\textbf{PostgreSQL 16} & El motor de base de datos donde se almacenan todas las lecturas. & Un archivero de metal resistente al fuego donde cada lectura se guarda en su carpeta. \\
+\textbf{FastAPI (Backend)} & El cerebro lógico del sistema que procesa las órdenes y atiende a los celulares. & La secretaria ejecutiva que revisa las notas de los sensores y responde las consultas. \\
+\textbf{LoRaWAN} & Protocolo de radiofrecuencia de larguísimo alcance y bajo consumo de energía. & Como los radios de dos vías de los vigilantes, pero transmitiendo números de forma automática. \\
+\textbf{Gateway LoRa (RAK7240)} & Antena receptora exterior instalada en poste o techo para escuchar a los sensores. & La antena repetidora de la finca. \\
+\textbf{Flutter (App Android)} & La aplicación móvil con botones y gráficos que usan los agrónomos en su teléfono. & La libreta de apuntes del agrónomo, ahora digital e interactiva. \\
+\bottomrule
+\end{tabularx}
+\caption{Glosario de herramientas del sistema.}
+\end{table}
+
+\newpage
+
+% ==============================================================================
+% CAPÍTULO 3: EQUIPOS FÍSICOS NECESARIOS
+% ==============================================================================
+\chapter{Equipos Físicos Necesarios en la Finca}
+
+Para poner a funcionar AgriSmart no se requieren compras extravagantes. La lista de equipamiento incluye:
+
+\begin{enumerate}[leftmargin=1cm]
+    \item \textbf{Computador para el Servidor Central:}
+    \begin{itemize}
+        \item Puede ser un computador de escritorio o un portátil que permanezca en la oficina o campamento.
+        \item Sistema Operativo: \textbf{Ubuntu Linux 22.04 LTS o 24.04 LTS}.
+        \item Memoria RAM: Mínimo 4 GB (Recomendado 8 GB).
+        \item Almacenamiento: Disco duro con al menos 20 GB de espacio disponible.
+        \item \textbf{Recomendación de oro:} Conectar el computador a una pequeña \textbf{UPS (batería de respaldo)} para protegerlo contra fluctuaciones eléctricas.
+    \end{itemize}
+
+    \item \textbf{Router Wi-Fi Estándar:}
+    \begin{itemize}
+        \item Sirve cualquier router doméstico (TP-Link, D-Link, Huawei, etc.).
+        \item \textbf{Importante:} No se requiere que el router tenga conexión a internet; su único trabajo es crear la red inalámbrica local que une los celulares con el computador.
+    \end{itemize}
+
+    \item \textbf{Antena Concentradora Gateway LoRaWAN (ej. RAK7240):}
+    \begin{itemize}
+        \item Instalada en un mástil o techo alto. Se conecta mediante un cable de red estándar (Ethernet) directamente al router.
+    \end{itemize}
+
+    \item \textbf{Nodos Sensores en Campo:}
+    \begin{itemize}
+        \item Cajas herméticas IP66/IP67 con sondas para suelo, termopar y pH, energizadas por batería recargable o celda solar pequeña.
+    \end{itemize}
+
+    \item \textbf{Teléfonos Celulares o Tablets Android:}
+    \begin{itemize}
+        \item Cualquier dispositivo con Android 8.0 en adelante. No requiere chip SIM, plan celular ni cuenta de Google Play Store.
+    \end{itemize}
+
+    \item \textbf{Memoria USB (Pendrive):}
+    \begin{itemize}
+        \item De 8 GB o más, utilizada para copiar el instalador a los celulares y para guardar copias de seguridad de los datos.
+    \end{itemize}
+\end{enumerate}
+
+\newpage
+
+% ==============================================================================
+% CAPÍTULO 4: PUESTA EN MARCHA EN EL SERVIDOR
+% ==============================================================================
+\chapter{Puesta en Marcha en el Servidor (Computador Central)}
+
+"Subir a un servidor" en este sistema significa copiar la carpeta del programa al computador de la finca y dejarlo encendido. A continuación se describen los pasos exactos:
+
+\section{Paso 1: Copiar la carpeta del proyecto}
+\begin{enumerate}
+    \item Conecta la memoria USB donde tienes la carpeta \texttt{AgriSmart} al computador con Ubuntu.
+    \item Abre el explorador de archivos y copia toda la carpeta \texttt{AgriSmart} dentro de tu carpeta personal, por ejemplo en:
+    \begin{center}
+    \texttt{/home/usuario/Documentos/AgriSmart}
+    \end{center}
+\end{enumerate}
+
+\section{Paso 2: Conectar el computador y averiguar su Dirección IP}
+La Dirección IP es como el número telefónico interno de tu computador en la finca. Los celulares lo necesitarán para saber a dónde pedir los datos.
+\begin{enumerate}
+    \item Conecta el computador al Router de la finca (por cable de red o por Wi-Fi).
+    \item En la esquina superior derecha del escritorio de Ubuntu, haz clic en el ícono de red y entra a \textbf{Configuración de Red}.
+    \item Observa el número que aparece junto a \textbf{Dirección IPv4}. Suele tener una forma similar a:
+    \begin{center}
+    \Large \textbf{192.168.1.100} \quad o \quad \textbf{192.168.0.50}
+    \end{center}
+    \item \textbf{Anota este número en un papel.}
+\end{enumerate}
+
+\section{Paso 3: Abrir la Terminal de Comandos}
+No se requiere escribir código; solo copiaremos órdenes ya preparadas que hacen el trabajo automáticamente.
+\begin{enumerate}
+    \item Presiona en el teclado las teclas:
+    \begin{center}
+    \fbox{\texttt{Ctrl}} + \fbox{\texttt{Alt}} + \fbox{\texttt{T}}
+    \end{center}
+    \item Se abrirá una ventana de fondo negro o morado llamada \textbf{Terminal}.
+    \item Escribe la siguiente orden para ingresar a la carpeta del sistema y presiona la tecla \texttt{Enter}:
+\begin{cuadrocomando}
+cd ~/Documentos/AgriSmart
+\end{cuadrocomando}
+\end{enumerate}
+
+\section{Paso 4: Encender el Sistema con un solo comando}
+Dentro de la carpeta existe un asistente automático que prepara y enciende todos los servicios.
+\begin{enumerate}
+    \item En la terminal escribe:
+\begin{cuadrocomando}
+./scripts/start.sh
+\end{cuadrocomando}
+    \item En la pantalla verás cómo se inician los contenedores y una serie de puntos de espera (\texttt{......}).
+    \item Al cabo de 20 segundos, aparecerá un mensaje de éxito:
+\begin{cuadrocomando}
+======================================================================
+[✓] Todos los servicios se encuentran en estado HEALTHY.
+[✓] API disponible en: http://localhost:8000
+[✓] PostgreSQL escuchando en el puerto 5432
+======================================================================
+\end{cuadrocomando}
+\end{enumerate}
+
+\begin{alerta}[¡Felicitaciones! El servidor ya está operando]
+A partir de este instante, el computador está escuchando a la antena LoRaWAN, guardando las lecturas en la base de datos y listo para entregar reportes a los celulares.
+\end{alerta}
+
+\section{¿Cómo verificar que todo sigue funcionando?}
+En cualquier momento puedes abrir la terminal y escribir:
+\begin{cuadrocomando}
+./scripts/status.sh
+\end{cuadrocomando}
+El sistema imprimirá una tabla con el uso de memoria, consumo de procesador y confirmará con letras verdes que la base de datos y la API están saludables.
+
+\newpage
+
+% ==============================================================================
+% CAPÍTULO 5: INSTALACIÓN Y USO EN CELULARES ANDROID
+% ==============================================================================
+\chapter{Instalación y Uso de la Aplicación Móvil Android}
+
+La aplicación móvil permite a los técnicos y operarios consultar las parcelas directamente en campo.
+
+\section{Instalación del archivo APK}
+Dado que en la finca no hay internet, la aplicación se instala directamente desde un archivo ejecutable (\texttt{.apk}):
+\begin{enumerate}
+    \item En el computador central, ingresa a la carpeta:
+    \begin{center}
+    \texttt{AgriSmart/release/apk/}
+    \end{center}
+    \item Localiza el archivo \texttt{agrismart-latest.apk} (o \texttt{agrismart-release-v1.2.0.apk}).
+    \item Cópialo a una memoria USB o conecta el celular al computador mediante un cable USB y transfiere el archivo a la carpeta \textbf{Descargas} (\textit{Download}) del teléfono.
+    \item En el teléfono, abre la aplicación \textbf{Mis Archivos} o \textbf{Explorador}.
+    \item Toca el archivo \texttt{agrismart-latest.apk}.
+    \item Si Android te muestra una advertencia de seguridad que dice \textit{"Su teléfono no tiene permitido instalar apps desconocidas de esta fuente"}, presiona \textbf{Ajustes}, activa la casilla \textbf{Permitir desde esta fuente} y pulsa \textbf{Instalar}.
+\end{enumerate}
+
+\section{Configuración inicial de la IP del Servidor}
+\begin{enumerate}
+    \item Conecta el teléfono a la red Wi-Fi del router de la finca. (Si el teléfono dice \textit{"Conectado sin internet"}, ignora el mensaje; es normal y correcto).
+    \item Abre la aplicación \textbf{AgriSmart}.
+    \item Toca el ícono de engranaje de configuración situado en la esquina superior derecha.
+    \item En el campo \textbf{Dirección del Servidor}, escribe la dirección del computador central:
+    \begin{center}
+    \large \texttt{http://192.168.1.100:8000}
+    \end{center}
+    \textit{(Reemplaza 192.168.1.100 por el número que anotaste en el Capítulo 4)}.
+    \item Toca el botón \textbf{Guardar y Probar Conexión}.
+    \item En la parte superior de la pantalla aparecerá un indicador verde que dice: \textbf{EN LÍNEA (LOCAL)}.
+\end{enumerate}
+
+\section{Uso de las Pantallas de la Aplicación}
+\begin{itemize}[leftmargin=1cm]
+    \item \textbf{Pantalla de Inicio (Dashboard):} Muestra un resumen general de la finca, cantidad de sensores activos y promedio de humedad de la tierra.
+    \item \textbf{Gestión de Parcelas:} Muestra cada sector de la finca en tarjetas individuales (ej. \textit{Lote Aguacate}, \textit{Tomate Invernadero}, \textit{Compost 1}).
+    \item \textbf{Métricas Clave al tocar una Parcela:}
+    \begin{itemize}
+        \item \textbf{Humedad de Suelo (\%):} Si se encuentra entre 40\% y 70\%, está en nivel óptimo (verde). Si baja del 20\%, cambia a naranja indicando que se debe regar.
+        \item \textbf{Temperatura ($^\circ$C):} Muestra tanto la temperatura ambiental como la del suelo.
+        \item \textbf{pH de Fertirriego:} El rango adecuado oscila entre 5.5 y 6.8.
+        \item \textbf{Batería del Sensor (V):} 4.2V significa batería al 100\%; si desciende de 3.4V, el sistema sugiere inspeccionar la placa solar o recargar la celda.
+    \end{itemize}
+    \item \textbf{Historial y Gráficos:} Permite revisar curvas de tendencia de las últimas 24 horas para verificar si el riego fue uniforme.
+\end{itemize}
+
+\newpage
+
+% ==============================================================================
+% CAPÍTULO 6: PANEL WEB Y MANTENIMIENTO
+% ==============================================================================
+\chapter{Panel Web, Mantenimiento Diario y Respaldos}
+
+\section{Acceso al Panel Web desde cualquier Computador}
+Cualquier computadora conectada a la red Wi-Fi de la finca puede visualizar el panel administrativo sin instalar ningún programa:
+\begin{enumerate}
+    \item Abre un navegador web (Google Chrome, Firefox o Edge).
+    \item En la barra de direcciones escribe:
+    \begin{center}
+    \texttt{http://192.168.1.100:8000/admin}
+    \end{center}
+    \item Presiona \texttt{Enter}. Podrás visualizar el mapa de parcelas en pantalla grande y descargar el instalador APK directamente.
+\end{enumerate}
+
+\section{¿Cómo apagar el sistema de forma segura?}
+Si vas a realizar mantenimiento eléctrico o se avecina una tormenta:
+\begin{enumerate}
+    \item Abre la terminal (\fbox{\texttt{Ctrl}} + \fbox{\texttt{Alt}} + \fbox{\texttt{T}}).
+    \item Ejecuta:
+\begin{cuadrocomando}
+cd ~/Documentos/AgriSmart && ./scripts/stop.sh
+\end{cuadrocomando}
+    \item Cuando confirme que los servicios se detuvieron, ya puedes apagar el computador normalmente.
+\end{enumerate}
+
+\section{¿Cómo sacar una Copia de Respaldo (Backup) a una memoria USB?}
+Es una buena práctica guardar un respaldo de los datos semanalmente:
+\begin{enumerate}
+    \item Conecta una memoria USB al computador servidor.
+    \item Abre la terminal y ejecuta:
+\begin{cuadrocomando}
+cd ~/Documentos/AgriSmart && ./scripts/backup_db.sh
+\end{cuadrocomando}
+    \item El sistema generará automáticamente un archivo comprimido en la carpeta:
+    \begin{center}
+    \texttt{AgriSmart/backups/backup\_campamento\_agro\_db\_FECHA.sql.gz}
+    \end{center}
+    \item Copia ese archivo en tu memoria USB y guárdalo en un lugar seguro.
+\end{enumerate}
+
+\section{Guía de Solución de Problemas Frecuentes ("¿Qué hago si...?")}
+
+\begin{itemize}[leftmargin=1cm]
+    \item \textbf{¿Qué hago si la app dice "Desconectado"?}
+    \begin{enumerate}
+        \item Comprueba que el celular esté conectado a la red Wi-Fi de la finca.
+        \item Revisa si la IP del computador cambió en la configuración de Ubuntu.
+        \item Ejecuta en el computador `./scripts/status.sh` para confirmar que los servicios estén activos.
+    \end{enumerate}
+
+    \item \textbf{¿Qué hago si un sensor dejó de transmitir?}
+    \begin{enumerate}
+        \item Revisa la batería del nodo. Si cayó por debajo de 3.3V, el sensor se apaga para autoprotegerse.
+        \item Limpia la superficie del panel solar si tiene polvo o restos vegetales.
+        \item Verifica que la antena receptora exterior en el tejado tenga sus luces encendidas.
+    \end{enumerate}
+
+    \item \textbf{¿Qué hago si hubo un corte de energía inesperado?}
+    \begin{enumerate}
+        \item No te preocupes: los datos quedan grabados en disco inmediatamente.
+        \item Al regresar la luz, enciende el router, luego la antena y finalmente el computador.
+        \item Ejecuta `./scripts/start.sh` para comprobar que el sistema reanudó operaciones.
+    \end{enumerate}
+\end{itemize}
+
+\newpage
+
+% ==============================================================================
+% RESUMEN DE COMANDOS RÁPIDOS
+% ==============================================================================
+\chapter*{Resumen de Comandos Rápidos (Para Imprimir)}
+\addcontentsline{toc}{chapter}{Resumen de Comandos Rápidos}
+
+Ten a mano esta tabla pegada cerca del computador servidor en la oficina de la finca:
+
+\vspace{0.5cm}
+
+\begin{table}[h!]
+\centering
+\large
+\renewcommand{\arraystretch}{1.6}
+\begin{tabularx}{\textwidth}{p{6.5cm} X}
+\toprule
+\textbf{Acción que deseas realizar} & \textbf{Comando a escribir en la Terminal} \\
+\midrule
+\textbf{Encender todo el sistema} & \texttt{cd \textasciitilde/Documentos/AgriSmart \&\& ./scripts/start.sh} \\
+\textbf{Verificar si todo funciona bien} & \texttt{cd \textasciitilde/Documentos/AgriSmart \&\& ./scripts/status.sh} \\
+\textbf{Apagar el sistema de forma segura} & \texttt{cd \textasciitilde/Documentos/AgriSmart \&\& ./scripts/stop.sh} \\
+\textbf{Generar copia de respaldo} & \texttt{cd \textasciitilde/Documentos/AgriSmart \&\& ./scripts/backup_db.sh} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\vfill
+\begin{center}
+\small\color{gray}
+AgriSmart IoT --- Plataforma Agroambiental Desconectada\\
+Manual redactado para facilitar el uso tecnológico en el campo productivo.
+\end{center}
+
+\end{document}

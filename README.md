@@ -86,6 +86,7 @@ Para operarios en campo, el instalador APK está disponible en:
 ## 📖 Documentación
 
 Para especificaciones detalladas, diagramas de arquitectura y guías paso a paso:
+- [Manual para No Programadores (Paso a paso fácil)](docs/MANUAL_PARA_NO_PROGRAMADORES.md)
 - [Manual Técnico Completo](docs/MANUAL_TECNICO.md)
 - [Manual de Usuario](docs/MANUAL_USUARIO.md)
 - [Guía de Instalación Offline](docs/manual_instalacion_offline.md)
