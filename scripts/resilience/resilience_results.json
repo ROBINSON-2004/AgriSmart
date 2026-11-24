@@ -1,0 +1,122 @@
+{
+  "timestamp_inicio": "2026-11-17T22:57:39.309986+00:00",
+  "suite": "Evaluación de Resiliencia y Alta Disponibilidad LAN - AgriSmart IoT",
+  "pruebas": [
+    {
+      "id": "CP-RES-01",
+      "nombre": "Reinicio del Servidor Ubuntu (Cold Boot / Systemd)",
+      "resultado": "PASSED",
+      "rto_segundos": 7.91,
+      "nodos_intactos": 23,
+      "lecturas_intactas": 1029,
+      "detalle": "Stack orquestado reiniciado limpiamente. RTO: 7.91s. Datos persistentes intactos."
+    },
+    {
+      "id": "CP-RES-02",
+      "nombre": "Reinicio de Contenedores Docker",
+      "resultado": "PASSED",
+      "rto_postgres_segundos": 1.26,
+      "rto_backend_segundos": 1.94,
+      "detalle": "Ambos servicios reiniciaron y reportaron salud sin intervención manual."
+    },
+    {
+      "id": "CP-RES-03",
+      "nombre": "Pérdida de Conexión Wi-Fi / Red LAN",
+      "resultado": "PASSED",
+      "tiempo_timeout_segundos": 1.502,
+      "detalle": "El cliente maneja caídas de enlace sin congelarse, abortando en timeout predecible."
+    },
+    {
+      "id": "CP-RES-04",
+      "nombre": "Recuperación de Conexión Wi-Fi",
+      "resultado": "PASSED",
+      "latencia_reanudacion_ms": 25.11,
+      "detalle": "Cliente restablece comunicación instantáneamente sin reiniciar sesión."
+    },
+    {
+      "id": "CP-RES-05",
+      "nombre": "Reinicio del Gateway LoRaWAN (Salto en Frame Counter)",
+      "resultado": "PASSED",
+      "dev_eui_evaluado": "A8404100CAC5EA97",
+      "f_cnt_anterior": 100,
+      "f_cnt_saltado": 115,
+      "f_cnt_reseteado": 1,
+      "detalle": "El backend procesó correctamente saltos por caída del gateway y reinicio de sesión del nodo."
+    },
+    {
+      "id": "CP-RES-06",
+      "nombre": "Interrupción Temporal de FastAPI",
+      "resultado": "PASSED",
+      "rto_reanudacion_ms": 51.36,
+      "detalle": "El servicio se recuperó inmediatamente tras despausa en 51.36ms sin pérdida de consistencia."
+    },
+    {
+      "id": "CP-RES-07",
+      "nombre": "Interrupción de PostgreSQL y Auto-recuperación de Pool",
+      "resultado": "PASSED",
+      "tiempo_auto_sanacion_ms": 1170.25,
+      "uvicorn_sobrevivio": true,
+      "detalle": "SQLAlchemy pool_pre_ping reconectó dinámicamente tras reiniciar PostgreSQL sin intervención humana."
+    },
+    {
+      "id": "CP-RES-08",
+      "nombre": "Pérdida de Comunicación LoRaWAN (Watchdog de Nodos)",
+      "resultado": "PASSED",
+      "delta_nodo_desconectado_min": 180.0,
+      "delta_nodo_activo_min": 0.0,
+      "detalle": "El sistema expone con precisión la marca temporal requerida para alertar pérdida de enlace RF."
+    },
+    {
+      "id": "CP-RES-09",
+      "nombre": "Recepción de Paquetes Repetidos (Deduplicación)",
+      "resultado": "PASSED",
+      "paquetes_enviados": 6,
+      "paquetes_persistidos": 1,
+      "paquetes_descartados": 5,
+      "detalle": "Mecanismo de deduplicación por f_cnt evitó redundancia y garantizó idempotencia."
+    },
+    {
+      "id": "CP-RES-10",
+      "nombre": "Almacenamiento Masivo y Concurrencia (Stress Testing)",
+      "resultado": "PASSED",
+      "lecturas_enviadas": 1000,
+      "lecturas_persistidas": 1000,
+      "concurrencia_hilos": 8,
+      "tiempo_total_segundos": 4.29,
+      "throughput_req_por_segundo": 233.2,
+      "latencia_p50_ms": 30.63,
+      "latencia_p95_ms": 60.56,
+      "latencia_p99_ms": 77.31,
+      "sql_plan_tipo": "Limit",
+      "sql_exec_time_ms": 0.076,
+      "tasa_errores": "0/1000 (0%)",
+      "detalle": "El servidor soportó la ingesta continua sin degradación de latencia ni bloqueos de tablas."
+    },
+    {
+      "id": "CP-RES-11",
+      "nombre": "Respaldo y Restauración de Base de Datos (Disaster Recovery)",
+      "resultado": "PASSED",
+      "archivo_respaldo": "backups/campamento_agro_db_20261117_175801.dump",
+      "integridad_sha256": "VERIFICADA",
+      "fidelidad_datos": "100%",
+      "detalle": "El proceso de pg_dump binario y pg_restore restituyó exactamente el estado previo al desastre."
+    },
+    {
+      "id": "CP-RES-12",
+      "nombre": "Auditoría de Aislamiento Estricto (Air-Gap / Zero Internet)",
+      "resultado": "PASSED",
+      "swagger_offline": true,
+      "telemetria_externa": "NINGUNA",
+      "dependencias_nube": "0%",
+      "detalle": "No existen llamadas salientes, librerías de tracking ni resolución de DNS externo."
+    }
+  ],
+  "metricas_generales": {
+    "total_evaluadas": 12,
+    "exitosas": 12,
+    "fallidas": 0,
+    "tasa_exito": "100.0%",
+    "duracion_total_segundos": 11139.72
+  },
+  "errores_detectados": []
+}

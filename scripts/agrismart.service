@@ -1,0 +1,17 @@
+[Unit]
+Description=AgriSmart IoT Offline Docker Compose Stack
+Requires=docker.service
+After=docker.service network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/robinson/Documentos/AgriSmart
+User=robinson
+Group=robinson
+ExecStart=/usr/bin/docker compose up -d
+ExecStop=/usr/bin/docker compose stop
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target

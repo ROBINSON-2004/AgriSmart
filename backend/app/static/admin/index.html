@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriSmart IoT - Panel de Administración</title>
+  <link rel="stylesheet" href="/static/leaflet/leaflet.css">
+  <style>
+    :root {
+      --primary: #1E5E3A;
+      --primary-dark: #144228;
+      --primary-light: #E8F5E9;
+      --secondary: #2E7D32;
+      --soil: #8D6E63;
+      --water: #0284C7;
+      --amber: #D97706;
+      --bg: #F4F6F4;
+      --surface: #FFFFFF;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --success: #16A34A;
+      --success-bg: #F0FDF4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand svg { width: 32px; height: 32px; fill: currentColor; }
+    .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .brand p { font-size: 12px; opacity: 0.85; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    
+    /* Navigation Tabs */
+    .tabs-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 14px 20px;
+      border: none;
+      background: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* Main Container */
+    main { max-width: 1380px; width: 100%; margin: 24px auto; padding: 0 24px; flex: 1; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .kpi-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kpi-val { font-size: 24px; font-weight: 700; color: var(--text); }
+    .kpi-lbl { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Card Panels */
+    .panel {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .panel-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+    .panel-desc { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Tables */
+    .table-container { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th {
+      background: #F8FAFC;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--border);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:hover td { background-color: #F8FAFC; }
+
+    /* Badges & Status */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-active { background: var(--success-bg); color: var(--success); }
+    .badge-inactive { background: #F1F5F9; color: #64748B; }
+    .badge-online { background: #ECFDF5; color: #059669; }
+    .badge-online::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #059669; }
+    .badge-count { background: #EFF6FF; color: var(--water); font-weight: 700; padding: 2px 8px; border-radius: 12px; }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: white; border-color: var(--border); color: var(--text); }
+    .btn-outline:hover { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn-danger-outline { background: white; border-color: #FECACA; color: var(--danger); }
+    .btn-danger-outline:hover { background: var(--danger-bg); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .form-control {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      display: none; align-items: center; justify-content: center; z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: white; border-radius: 16px; width: 100%; max-width: 440px;
+      padding: 24px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    }
+    .modal-title { font-size: 18px; font-weight: 700; color: var(--primary); margin-bottom: 16px; }
+
+    /* User Profile Card */
+    .user-profile-header {
+      background: linear-gradient(135deg, #F0FDF4, #E8F5E9);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .stat-pill {
+      background: white;
+      padding: 8px 14px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .stat-pill .num { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .stat-pill .lbl { font-size: 11px; color: var(--text-muted); }
+
+    /* MAP STYLES */
+    #mapContainer {
+      width: 100%;
+      height: 600px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      z-index: 10;
+    }
+    .map-controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .map-legend {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-size: 12px;
+      background: #F8FAFC;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+
+    /* Custom Leaflet Marker Icons */
+    .operator-marker {
+      background: #1E5E3A;
+      color: white;
+      border: 2px solid white;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .sample-marker {
+      border: 2px solid white;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h6v-6h2v6h6v-8h3L12 3zm0 2.84L18 11v7h-2v-6H8v6H6v-7l6-5.16z"/></svg>
+      <div>
+        <h1>AgriSmart IoT - Gestión Administrativa</h1>
+        <p>Control Central de Operadores, Localización y Telemetría en Campo</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/static/apk/agrismart-release-v1.2.0.apk" download class="btn" style="background: #2563EB; color: white; border: none; font-weight: 600;">
+        📱 Descargar APK v1.2.0
+      </a>
+      <button class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.4);" onclick="loadAllData()">
+        🔄 Actualizar
+      </button>
+      <a href="/docs" target="_blank" class="btn btn-outline" style="color: white; border-color: rgba(255,255,255,0.4);">
+        📖 API Docs
+      </a>
+    </div>
+  </header>
+
+  <!-- PESTAÑAS -->
+  <nav class="tabs-nav">
+    <button class="tab-btn active" id="tabUsersBtn" onclick="switchTab('users')">
+      👥 Gestión de Usuarios
+    </button>
+    <button class="tab-btn" id="tabMapBtn" onclick="switchTab('map')">
+      🗺️ Mapa de Localización y Muestras
+    </button>
+    <button class="tab-btn" id="tabDataBtn" onclick="switchTab('data')">
+      🌱 Datos Tomados por Usuario
+    </button>
+  </nav>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main>
+    <!-- KPIS GLOBALES -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background: #E8F5E9; color: var(--primary);">👥</div>
+        <div>
+          <div class="kpi-val" id="kpiTotalUsers">0</div>
+          <div class="kpi-lbl">Usuarios Registrados</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background: #ECFDF5; color: #059669;">🟢</div>
+        <div>
+          <div class="kpi-val" id="kpiActiveSessions">0</div>
+          <div class="kpi-lbl">Sesiones Conectadas</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background: #EFF6FF; color: var(--water);">📍</div>
+        <div>
+          <div class="kpi-val" id="kpiGeoReadings">0</div>
+          <div class="kpi-lbl">Puntos Georreferenciados</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background: #FFFBEB; color: var(--amber);">📡</div>
+        <div>
+          <div class="kpi-val" id="kpiTotalNodes">0</div>
+          <div class="kpi-lbl">Nodos / Parcelas Activas</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISTA 1: GESTIÓN DE USUARIOS -->
+    <div id="viewUsers" class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Usuarios y Operadores del Sistema</div>
+          <div class="panel-desc">Administra el acceso móvil, control de sesión única y monitorea la actividad de cada técnico.</div>
+        </div>
+        <button class="btn btn-primary" onclick="openCreateUserModal()">
+          ➕ Crear Nuevo Usuario
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Nombre Completo</th>
+              <th>Estado Cuenta</th>
+              <th>Sesión Activa Móvil</th>
+              <th>Muestras Tomadas</th>
+              <th>Último Muestreo</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Cargando usuarios...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VISTA 2: MAPA DE LOCALIZACIÓN Y MUESTRAS -->
+    <div id="viewMap" class="panel" style="display: none;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Mapa Interactivo Agroambiental</div>
+          <div class="panel-desc">Visualiza en tiempo real la ubicación de los técnicos y las muestras agronómicas georreferenciadas en las parcelas.</div>
+        </div>
+        <div class="map-controls-bar">
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <select id="mapUserFilter" class="form-control" onchange="refreshMapLayers()">
+              <option value="">-- Todos los Operadores --</option>
+            </select>
+            <button class="btn btn-outline" onclick="centerMapOnData()">🎯 Centrar Mapa</button>
+          </div>
+          <div class="map-legend">
+            <div class="legend-item"><span class="legend-dot" style="background: #1E5E3A;"></span> Operador en Vivo</div>
+            <div class="legend-item"><span class="legend-dot" style="background: #059669;"></span> Muestra pH Óptimo (6.0 - 7.5)</div>
+            <div class="legend-item"><span class="legend-dot" style="background: #D97706;"></span> pH Fuera de Rango</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAPA LEAFLET -->
+      <div id="mapContainer"></div>
+    </div>
+
+    <!-- VISTA 3: DATOS TOMADOS POR USUARIO -->
+    <div id="viewData" class="panel" style="display: none;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Lecturas y Mediciones por Operador</div>
+          <div class="panel-desc">Visualiza detalladamente las muestras agronómicas y lecturas registradas en campo por cada técnico.</div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <select id="userSelector" class="form-control" style="width: auto; font-weight: 600;" onchange="loadSelectedUserReadings()">
+            <option value="">Seleccione un operador...</option>
+          </select>
+          <button class="btn btn-outline" onclick="exportUserReadingsCSV()">📥 Exportar CSV</button>
+        </div>
+      </div>
+
+      <!-- Resumen del Operador Seleccionado -->
+      <div id="selectedUserHeader" class="user-profile-header" style="display: none;">
+        <div>
+          <h3 id="profileUsername" style="color: var(--primary-dark); font-size: 16px;">Operador</h3>
+          <p id="profileName" style="font-size: 13px; color: var(--text-muted);">Sin datos</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <div class="stat-pill">
+            <div class="num" id="profTemp">-- °C</div>
+            <div class="lbl">Prom. Temp. Aire</div>
+          </div>
+          <div class="stat-pill">
+            <div class="num" id="profSuelo">-- %</div>
+            <div class="lbl">Prom. Hum. Suelo</div>
+          </div>
+          <div class="stat-pill">
+            <div class="num" id="profPH">--</div>
+            <div class="lbl">Prom. pH Riego</div>
+          </div>
+          <div class="stat-pill">
+            <div class="num" id="profTotal">0</div>
+            <div class="lbl">Total Muestras</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla de Mediciones de este Usuario -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Fecha y Hora</th>
+              <th>Nodo</th>
+              <th>GPS (Lat, Lon)</th>
+              <th>Temp. Aire (°C)</th>
+              <th>Hum. Aire (%)</th>
+              <th>Hum. Suelo (%)</th>
+              <th>pH Agua</th>
+              <th>Batería</th>
+            </tr>
+          </thead>
+          <tbody id="readingsTableBody">
+            <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Seleccione un usuario para ver sus registros.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: CREAR USUARIO -->
+  <div class="modal-backdrop" id="createUserModal">
+    <div class="modal">
+      <div class="modal-title">Registrar Nuevo Usuario</div>
+      <form id="createUserForm" onsubmit="handleCreateUser(event)">
+        <div class="form-group">
+          <label>Nombre de Usuario</label>
+          <input type="text" id="newUsername" class="form-control" style="width: 100%;" placeholder="ej. juan_perez" required minlength="3">
+        </div>
+        <div class="form-group">
+          <label>Nombre Completo (Opcional)</label>
+          <input type="text" id="newFullName" class="form-control" style="width: 100%;" placeholder="ej. Juan Pérez (Técnico de Riego)">
+        </div>
+        <div class="form-group">
+          <label>Contraseña Inicial</label>
+          <input type="password" id="newPassword" class="form-control" style="width: 100%;" placeholder="Mínimo 6 caracteres" required minlength="6">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn btn-outline" onclick="closeCreateUserModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Usuario</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/leaflet/leaflet.js"></script>
+  <script>
+    let currentUsersList = [];
+    let currentSelectedUserId = null;
+    let currentReadings = [];
+    let map = null;
+    let operatorsLayerGroup = null;
+    let samplesLayerGroup = null;
+    let routePolyline = null;
+    let hasAutoCentered = false;
+
+    // Inicializar Mapa Leaflet con georreferenciación inmediata en la ubicación real más cercana
+    function initMapIfNeeded() {
+      if (map) return;
+      map = L.map('mapContainer', { zoomControl: true });
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap | AgriSmart IoT'
+      }).addTo(map);
+
+      operatorsLayerGroup = L.layerGroup().addTo(map);
+      samplesLayerGroup = L.layerGroup().addTo(map);
+
+      // Centrar automáticamente en la ubicación GPS física del navegador/dispositivo
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            if (!hasAutoCentered) {
+              map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+            }
+          },
+          err => {
+            if (!hasAutoCentered) {
+              map.setView([4.7110, -74.0721], 14);
+            }
+          },
+          { timeout: 5000, enableHighAccuracy: true }
+        );
+      } else {
+        map.setView([4.7110, -74.0721], 14);
+      }
+    }
+
+    // Cambiar pestañas
+    function switchTab(tab) {
+      document.getElementById('tabUsersBtn').classList.toggle('active', tab === 'users');
+      document.getElementById('tabMapBtn').classList.toggle('active', tab === 'map');
+      document.getElementById('tabDataBtn').classList.toggle('active', tab === 'data');
+      document.getElementById('viewUsers').style.display = tab === 'users' ? 'block' : 'none';
+      document.getElementById('viewMap').style.display = tab === 'map' ? 'block' : 'none';
+      document.getElementById('viewData').style.display = tab === 'data' ? 'block' : 'none';
+
+      if (tab === 'map') {
+        initMapIfNeeded();
+        setTimeout(() => {
+          map.invalidateSize();
+          refreshMapLayers();
+        }, 200);
+      }
+    }
+
+    // Refrescar Capas del Mapa
+    async function refreshMapLayers() {
+      if (!map) return;
+      operatorsLayerGroup.clearLayers();
+      samplesLayerGroup.clearLayers();
+      if (routePolyline) {
+        map.removeLayer(routePolyline);
+        routePolyline = null;
+      }
+
+      const selectedUserId = document.getElementById('mapUserFilter').value;
+
+      try {
+        // 1. Cargar Operadores en Vivo
+        const opsRes = await fetch('/api/v1/admin/map/live');
+        if (opsRes.ok) {
+          const operators = await opsRes.json();
+          operators.forEach(op => {
+            if (selectedUserId && op.id_usuario != selectedUserId) return;
+
+            const iconHtml = `<div class="operator-marker" style="width:34px;height:34px;">🚶‍♂️</div>`;
+            const customIcon = L.divIcon({ html: iconHtml, className: '', iconSize: [34, 34], iconAnchor: [17, 17] });
+
+            const marker = L.marker([op.latitud, op.longitud], { icon: customIcon });
+            marker.bindPopup(`
+              <div style="font-size: 13px;">
+                <h4 style="color:#1E5E3A;margin-bottom:4px;">Operador en Vivo</h4>
+                <strong>@${op.username}</strong> (${op.nombre_completo || 'Técnico'})<br>
+                Estado: <b>${op.tiene_sesion_activa ? '🟢 Conectado' : '⚪ Desconectado'}</b><br>
+                Último reporte: Hace ${op.minutos_inactivo} min<br>
+                GPS: ${op.latitud.toFixed(5)}, ${op.longitud.toFixed(5)}
+              </div>
+            `);
+            operatorsLayerGroup.addLayer(marker);
+          });
+        }
+
+        // 2. Cargar Muestras Agronómicas Georreferenciadas
+        const urlMuestras = selectedUserId 
+          ? `/api/v1/admin/map/muestras?id_usuario=${selectedUserId}&limit=300` 
+          : '/api/v1/admin/map/muestras?limit=300';
+        const samplesRes = await fetch(urlMuestras);
+        if (samplesRes.ok) {
+          const samples = await samplesRes.json();
+          document.getElementById('kpiGeoReadings').innerText = samples.length;
+
+          samples.forEach(s => {
+            const isGoodPh = (s.ph_agua >= 6.0 && s.ph_agua <= 7.5);
+            const color = isGoodPh ? '#059669' : '#D97706';
+
+            const circleMarker = L.circleMarker([s.latitud, s.longitud], {
+              radius: 8,
+              fillColor: color,
+              color: '#FFFFFF',
+              weight: 2,
+              opacity: 1,
+              fillOpacity: 0.85
+            });
+
+            circleMarker.bindPopup(`
+              <div style="font-size: 13px;">
+                <h4 style="color:#1E5E3A;margin-bottom:4px;">Muestra Agronómica #${s.id_lectura}</h4>
+                <b>Nodo:</b> #${s.id_nodo}<br>
+                <b>Operador:</b> ${s.operador_nombre || s.operador_username || 'Sistema LoRaWAN'}<br>
+                <b>Fecha:</b> ${new Date(s.registrado_en).toLocaleString('es-CO')}<br>
+                <hr style="margin:6px 0; border:0; border-top:1px solid #E2E8F0;">
+                🌡️ <b>Temp. Aire:</b> ${s.temp_ambiente != null ? s.temp_ambiente + ' °C' : '--'}<br>
+                🌱 <b>Hum. Suelo:</b> ${s.humedad_suelo != null ? s.humedad_suelo + ' %' : '--'}<br>
+                ⚗️ <b>pH Riego:</b> <b style="color:${color};">${s.ph_agua != null ? s.ph_agua : '--'}</b><br>
+                🔋 <b>Batería:</b> ${s.bateria_voltaje != null ? s.bateria_voltaje + ' V' : '--'}
+              </div>
+            `);
+            samplesLayerGroup.addLayer(circleMarker);
+          });
+        }
+
+        // 3. Trazar ruta si se seleccionó un operador
+        if (selectedUserId) {
+          const routeRes = await fetch(`/api/v1/admin/map/users/${selectedUserId}/ruta?limit=200`);
+          if (routeRes.ok) {
+            const routeData = await routeRes.json();
+            if (routeData.ruta && routeData.ruta.length > 1) {
+              const latlngs = routeData.ruta.map(p => [p.lat, p.lon]);
+              routePolyline = L.polyline(latlngs, { color: '#1E5E3A', weight: 4, dashArray: '6, 8' }).addTo(map);
+            }
+          }
+        }
+
+        // Auto-centrar dinámicamente en los puntos existentes más cercanos
+        const bounds = L.latLngBounds([]);
+        operatorsLayerGroup.eachLayer(l => bounds.extend(l.getLatLng()));
+        samplesLayerGroup.eachLayer(l => bounds.extend(l.getLatLng()));
+        if (bounds.isValid()) {
+          map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+          hasAutoCentered = true;
+        }
+      } catch (err) {
+        console.error("Error al actualizar capas del mapa:", err);
+      }
+    }
+
+    // Centrar mapa en los datos existentes
+    function centerMapOnData() {
+      if (!map) return;
+      const bounds = L.latLngBounds([]);
+      operatorsLayerGroup.eachLayer(l => bounds.extend(l.getLatLng()));
+      samplesLayerGroup.eachLayer(l => bounds.extend(l.getLatLng()));
+      if (bounds.isValid()) {
+        map.fitBounds(bounds, { padding: [40, 40] });
+      }
+    }
+
+    // Cargar Estadísticas y Usuarios
+    async function loadAllData() {
+      try {
+        const statsRes = await fetch('/api/v1/admin/stats');
+        if (statsRes.ok) {
+          const stats = await statsRes.json();
+          document.getElementById('kpiTotalUsers').innerText = stats.total_usuarios;
+          document.getElementById('kpiActiveSessions').innerText = stats.sesiones_conectadas;
+          document.getElementById('kpiGeoReadings').innerText = stats.total_muestras_georeferenciadas || 0;
+          document.getElementById('kpiTotalNodes').innerText = stats.total_nodos;
+        }
+
+        const usersRes = await fetch('/api/v1/admin/users');
+        if (usersRes.ok) {
+          currentUsersList = await usersRes.json();
+          renderUsersTable(currentUsersList);
+          populateUserSelectors(currentUsersList);
+        }
+
+        if (map && document.getElementById('viewMap').style.display !== 'none') {
+          refreshMapLayers();
+        }
+      } catch (err) {
+        console.error("Error al cargar datos administrativos:", err);
+      }
+    }
+
+    // Renderizar Tabla de Usuarios
+    function renderUsersTable(users) {
+      const tbody = document.getElementById('usersTableBody');
+      if (!users.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No hay usuarios registrados aún.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = users.map(u => {
+        const lastReadingStr = u.ultima_lectura ? new Date(u.ultima_lectura).toLocaleString('es-CO') : 'Sin registros';
+        const isOnline = u.tiene_sesion_activa;
+        return `
+          <tr>
+            <td><strong>#${u.id_usuario}</strong></td>
+            <td><strong>@${u.username}</strong></td>
+            <td>${u.nombre_completo || '<span style="color:#94A3B8;">Sin especificar</span>'}</td>
+            <td>
+              <span class="badge ${u.activo ? 'badge-active' : 'badge-inactive'}">
+                ${u.activo ? 'Activo' : 'Desactivado'}
+              </span>
+            </td>
+            <td>
+              <span class="badge ${isOnline ? 'badge-online' : 'badge-inactive'}">
+                ${isOnline ? 'Conectado (Sesión 1)' : 'Desconectado'}
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-count">${u.total_lecturas} lecturas</span>
+            </td>
+            <td style="color: #64748B;">${lastReadingStr}</td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn btn-outline btn-sm" onclick="inspectUserData(${u.id_usuario})" title="Ver mediciones tomadas">
+                  🔍 Ver Datos
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="viewUserOnMap(${u.id_usuario})" title="Ubicar en el mapa">
+                  🗺️ Mapa
+                </button>
+                ${isOnline ? `
+                  <button class="btn btn-danger-outline btn-sm" onclick="revokeUserSession(${u.id_usuario})" title="Cerrar sesión activa de inmediato">
+                    🔌 Cerrar Sesión
+                  </button>
+                ` : ''}
+                <button class="btn btn-outline btn-sm" onclick="toggleUserStatus(${u.id_usuario}, ${!u.activo})">
+                  ${u.activo ? 'Desactivar' : 'Activar'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Llenar Selectores de Usuarios
+    function populateUserSelectors(users) {
+      const selData = document.getElementById('userSelector');
+      selData.innerHTML = '<option value="">-- Seleccionar Operador --</option>' +
+        '<option value="0">⭐ Ver Todos los Operadores con Muestras</option>' +
+        users.map(u => `<option value="${u.id_usuario}">@${u.username} - ${u.nombre_completo || 'Sin nombre'} (${u.total_lecturas} datos)</option>`).join('');
+      if (currentSelectedUserId !== null && currentSelectedUserId !== undefined) selData.value = currentSelectedUserId;
+
+      const selMap = document.getElementById('mapUserFilter');
+      const prevMapVal = selMap.value;
+      selMap.innerHTML = '<option value="">-- Todos los Operadores --</option>' +
+        users.map(u => `<option value="${u.id_usuario}">@${u.username} (${u.nombre_completo || 'Técnico'})</option>`).join('');
+      selMap.value = prevMapVal;
+    }
+
+    function viewUserOnMap(userId) {
+      document.getElementById('mapUserFilter').value = userId;
+      switchTab('map');
+    }
+
+    function inspectUserData(userId) {
+      currentSelectedUserId = userId;
+      document.getElementById('userSelector').value = userId;
+      switchTab('data');
+      loadSelectedUserReadings();
+    }
+
+    // Cargar lecturas del usuario seleccionado
+    async function loadSelectedUserReadings() {
+      const sel = document.getElementById('userSelector');
+      const userId = sel.value;
+      if (!userId) {
+        document.getElementById('selectedUserHeader').style.display = 'none';
+        document.getElementById('readingsTableBody').innerHTML = '<tr><td colspan="9" style="text-align: center;">Seleccione un usuario.</td></tr>';
+        return;
+      }
+
+      currentSelectedUserId = userId;
+      try {
+        const res = await fetch(`/api/v1/admin/users/${userId}/lecturas?limit=100`);
+        if (!res.ok) throw new Error("Error al consultar mediciones");
+        const data = await res.json();
+        currentReadings = data.lecturas || [];
+
+        document.getElementById('selectedUserHeader').style.display = 'flex';
+        document.getElementById('profileUsername').innerText = `@${data.username}`;
+        document.getElementById('profileName').innerText = data.nombre_completo || 'Operador de Campo';
+        document.getElementById('profTemp').innerText = data.promedios.temp_ambiente != null ? `${data.promedios.temp_ambiente} °C` : '--';
+        document.getElementById('profSuelo').innerText = data.promedios.humedad_suelo != null ? `${data.promedios.humedad_suelo} %` : '--';
+        document.getElementById('profPH').innerText = data.promedios.ph_agua != null ? `${data.promedios.ph_agua}` : '--';
+        document.getElementById('profTotal').innerText = data.total_lecturas;
+
+        const tbody = document.getElementById('readingsTableBody');
+        if (!currentReadings.length) {
+          tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">Este operador no tiene lecturas de campo registradas aún.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = currentReadings.map(r => `
+          <tr>
+            <td><strong>#${r.id_lectura}</strong></td>
+            <td>${new Date(r.registrado_en).toLocaleString('es-CO')}</td>
+            <td><span class="badge badge-inactive">Nodo #${r.id_nodo}</span></td>
+            <td>${r.latitud != null ? `<span style="color:#0284C7;font-weight:600;">📍 ${r.latitud.toFixed(4)}, ${r.longitud.toFixed(4)}</span>` : '<span style="color:#94A3B8;">Sin GPS</span>'}</td>
+            <td><strong>${r.temp_ambiente != null ? r.temp_ambiente.toFixed(1) + ' °C' : '--'}</strong></td>
+            <td>${r.humedad_ambiente != null ? r.humedad_ambiente.toFixed(1) + ' %' : '--'}</td>
+            <td><strong style="color: var(--secondary);">${r.humedad_suelo != null ? r.humedad_suelo.toFixed(1) + ' %' : '--'}</strong></td>
+            <td><strong style="color: var(--water);">${r.ph_agua != null ? r.ph_agua.toFixed(2) : '--'}</strong></td>
+            <td>${r.bateria_voltaje != null ? r.bateria_voltaje.toFixed(2) + ' V' : '--'}</td>
+          </tr>
+        `).join('');
+
+      } catch (err) {
+        alert("Error al cargar los datos del usuario: " + err.message);
+      }
+    }
+
+    function openCreateUserModal() { document.getElementById('createUserModal').classList.add('open'); }
+    function closeCreateUserModal() {
+      document.getElementById('createUserModal').classList.remove('open');
+      document.getElementById('createUserForm').reset();
+    }
+    async function handleCreateUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('newUsername').value.trim();
+      const fullName = document.getElementById('newFullName').value.trim();
+      const password = document.getElementById('newPassword').value;
+
+      try {
+        const res = await fetch('/api/v1/admin/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, nombre_completo: fullName || null, password })
+        });
+        if (res.ok) {
+          alert('¡Usuario creado exitosamente!');
+          closeCreateUserModal();
+          loadAllData();
+        } else {
+          const err = await res.json();
+          alert('Error: ' + (err.detail || 'No se pudo crear el usuario.'));
+        }
+      } catch (err) { alert('Error de conexión: ' + err.message); }
+    }
+
+    async function revokeUserSession(userId) {
+      if (!confirm('¿Deseas desconectar forzadamente a este usuario de su dispositivo móvil?')) return;
+      try {
+        const res = await fetch(`/api/v1/admin/users/${userId}/revoke-session`, { method: 'POST' });
+        if (res.ok) {
+          alert('Sesión cerrada. El usuario será expulsado de la app.');
+          loadAllData();
+        }
+      } catch (err) { alert('Error: ' + err.message); }
+    }
+
+    async function toggleUserStatus(userId, newStatus) {
+      try {
+        const res = await fetch(`/api/v1/admin/users/${userId}/toggle-status`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ activo: newStatus })
+        });
+        if (res.ok) loadAllData();
+      } catch (err) { alert('Error: ' + err.message); }
+    }
+
+    function exportUserReadingsCSV() {
+      if (!currentReadings.length) { alert('No hay mediciones para exportar.'); return; }
+      const headers = ['ID_Lectura', 'Fecha_Registro', 'ID_Nodo', 'Latitud', 'Longitud', 'Temp_Ambiente_C', 'Hum_Ambiente_Pct', 'Temp_Suelo_C', 'Hum_Suelo_Pct', 'pH_Agua', 'Bateria_V'];
+      const rows = currentReadings.map(r => [
+        r.id_lectura, `"${r.registrado_en}"`, r.id_nodo, r.latitud ?? '', r.longitud ?? '',
+        r.temp_ambiente ?? '', r.humedad_ambiente ?? '', r.temp_termopar ?? '',
+        r.humedad_suelo ?? '', r.ph_agua ?? '', r.bateria_voltaje ?? ''
+      ]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', `lecturas_usuario_${currentSelectedUserId || 'todos'}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    loadAllData();
+    setInterval(loadAllData, 15000);
+  </script>
+</body>
+</html>

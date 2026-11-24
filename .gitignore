@@ -1,0 +1,56 @@
+# AgriSmart - .gitignore
+
+# Variables de entorno y credenciales sensibles
+.env
+*.env
+!.env.example
+
+# Paquete de imágenes Docker offline (>100MB supera el límite estricto de GitHub)
+docker_images_bundle/
+*.tar.gz
+
+# Respaldos de base de datos en tiempo de ejecución
+backups/*.dump*
+backups/*.sql
+!backups/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+
+# Flutter / Dart / Mobile
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/.pub-cache/
+mobile/.pub/
+mobile/build/
+mobile/android/.gradle/
+mobile/android/.kotlin/
+mobile/android/app/debug/
+mobile/android/app/profile/
+mobile/android/app/release/
+mobile/.idea/
+*.iml
+.DS_Store
+*.log

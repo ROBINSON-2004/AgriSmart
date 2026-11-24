@@ -1,0 +1,122 @@
+[
+  {
+    "timestamp": "2026-11-17T22:38:32.789725+00:00",
+    "test_name": "Decodificación de Payload Binario",
+    "component": "Firmware ESP32 / Decoder Gateway",
+    "test_type": "Simulado (Harness de Codificación 12B)",
+    "result": "PASSED",
+    "details": "Payload HEX: FDF31D1A011B101802A30F0A. Decodificado exitoso: T_amb=-5.25°C, H_amb=74.5%, Suelo=41.2%, pH=6.75, VBat=3.85V.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:32.824365+00:00",
+    "test_name": "Recepción de Datos por Webhook HTTP",
+    "component": "Gateway RAK7240CV2 -> FastAPI",
+    "test_type": "Real (Servicio HTTP LAN en ejecución)",
+    "result": "PASSED",
+    "details": "HTTP 201 Created. ID Lectura=22, ID Nodo=15, DevEUI=A840410127590555.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:32.829637+00:00",
+    "test_name": "Inserción y Persistencia Física en PostgreSQL",
+    "component": "FastAPI -> PostgreSQL 16 (campamento_agro_db)",
+    "test_type": "Real (Consulta SQL en Base de Datos)",
+    "result": "PASSED",
+    "details": "Registro ID=22 confirmado en tabla agrismart.lecturas_sensores. MedidoEn=2026-11-17 22:38:32.789738+00:00, RegistradoEn=2026-11-17 22:38:32.819844+00:00.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:32.877817+00:00",
+    "test_name": "Consulta de Telemetría mediante FastAPI",
+    "component": "FastAPI REST API",
+    "test_type": "Real (Peticiones HTTP GET)",
+    "result": "PASSED",
+    "details": "Última lectura y listado histórico recuperados exitosamente (Total histórico: 1).",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:32.945829+00:00",
+    "test_name": "Consumo y Contrato de Visualización para Flutter",
+    "component": "Cliente Móvil Flutter (Dio) -> FastAPI",
+    "test_type": "Simulado (Harness de Peticiones del Cliente Móvil)",
+    "result": "PASSED",
+    "details": "Contrato OpenAPI validado. Métricas agregadas preparadas para FL Chart. Temp Avg=23.4°C.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:32.972735+00:00",
+    "test_name": "Recepción de Paquetes Duplicados",
+    "component": "FastAPI / ReadingRepository (Deduplicación)",
+    "test_type": "Real (Prueba de Inyección de Trama Duplicada)",
+    "result": "PASSED",
+    "details": "Trama retransmitida con FCnt=122789 detectada y omitida. Conteo físico en BD permanece en 1.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:33.029345+00:00",
+    "test_name": "Manejo de Datos Incompletos o Inválidos",
+    "component": "FastAPI Middleware / Pydantic v2",
+    "test_type": "Real (Inyección de Cargas Maliciosas e Incompletas)",
+    "result": "PASSED",
+    "details": "El sistema rechazó correctamente cargas sin DevEUI (422), DevEUI malformado (422) y token inválido (401) sin provocar caídas ni excepciones 500.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:35.081688+00:00",
+    "test_name": "Pérdida y Recuperación de Comunicación",
+    "component": "Cliente Móvil (Dio Client) / Servidor Ubuntu",
+    "test_type": "Simulado (Fallo de Red y Reintento)",
+    "result": "PASSED",
+    "details": "Timeout controlado activado a los 2.02s sin bloquear el hilo. Recuperación inmediata contra IP real (healthy).",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:35.086807+00:00",
+    "test_name": "Resiliencia ante Reinicio del Servidor",
+    "component": "Infraestructura Ubuntu Server / Docker Compose",
+    "test_type": "Real (Inspección de Políticas unless-stopped y WAL)",
+    "result": "PASSED",
+    "details": "Volumen persistente agrismart_postgres_data mantiene 22 lecturas. Política unless-stopped y healthchecks activos.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:35.110693+00:00",
+    "test_name": "Reinicio del Gateway y Reanudación de Telemetría",
+    "component": "Gateway RAK7240CV2 / Built-in Network Server",
+    "test_type": "Simulado (Reconexión con Nuevo Frame Counter)",
+    "result": "PASSED",
+    "details": "Recepción reanudada tras reinicio con nuevo FCnt=122889. Ingesta exitosa (HTTP 201).",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:35.110709+00:00",
+    "test_name": "Reinicio de la Aplicación Móvil y Persistencia",
+    "component": "Cliente Flutter (StorageService / SharedPreferences)",
+    "test_type": "Simulado (Ciclo de Vida de Configuración)",
+    "result": "PASSED",
+    "details": "Los parámetros de red se conservan en almacenamiento local. La app reconstruye BaseUrl=http://192.168.1.150:8000 sin requerir recompilación.",
+    "error": null,
+    "solution": null
+  },
+  {
+    "timestamp": "2026-11-17T22:38:35.117142+00:00",
+    "test_name": "Flujo Completo End-to-End Integrado",
+    "component": "ESP32 -> LoRaWAN -> RAK7240 -> FastAPI -> PostgreSQL -> Flutter",
+    "test_type": "Real / Simulado Mixto (Pipeline Completo Operativo)",
+    "result": "PASSED",
+    "details": "Pipeline validado: Nodo A840410127590555 'Nodo Auto-0555' almacena 2 lecturas físicas consultables vía REST API.",
+    "error": null,
+    "solution": null
+  }
+]

@@ -1,0 +1,86 @@
+services:
+  # ============================================================================
+  # MOTOR DE BASE DE DATOS POSTGRESQL 16 (OFFLINE PERSISTENTE)
+  # ============================================================================
+  postgres_db:
+    image: ${POSTGRES_IMAGE_TAG:-postgres:16-alpine}
+    container_name: agrismart-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-campamento_agro_db}
+      POSTGRES_USER: ${POSTGRES_USER:-agrismart_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-AgriSmart_SecurePass_2026!}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      # Volumen persistente para datos
+      - postgres_data:/var/lib/postgresql/data
+      # Scripts de inicialización automatizada en primer arranque
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      # Configuración afinada de memoria y WAL
+      - ./database/config/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      # Directorio de montura para respaldos locales
+      - ./backups:/backups
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - agrismart-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ============================================================================
+  # SERVICIO BACKEND FASTAPI (PYTHON 3.11)
+  # ============================================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: ${BACKEND_IMAGE_TAG:-agrismart-backend:1.0.0}
+    container_name: agrismart-backend
+    restart: unless-stopped
+    environment:
+      PYTHONPATH: /app
+    env_file:
+      - .env
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/alembic:/app/alembic
+      - ./backend/tests:/app/tests
+      - ./backend/alembic.ini:/app/alembic.ini
+    depends_on:
+      postgres_db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    networks:
+      - agrismart-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+# ==============================================================================
+# RED INTERNA DOCKER AISLADA
+# ==============================================================================
+networks:
+  agrismart-network:
+    name: agrismart_lan_network
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.28.0.0/16
+
+# ==============================================================================
+# VOLÚMENES PERSISTENTES
+# ==============================================================================
+volumes:
+  postgres_data:
+    name: agrismart_postgres_data
+    driver: local

@@ -1,0 +1,37 @@
+name: agrismart_mobile
+description: "Aplicación móvil IoT offline para monitoreo agroambiental en red LAN"
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Cliente HTTP asíncrono con interceptores y timeouts
+  dio: ^5.4.3+1
+
+  # Gestión de estado desacoplada y reactiva
+  provider: ^6.1.2
+
+  # Persistencia local ligera para IP y puerto del servidor
+  shared_preferences: ^2.2.3
+
+  # Gráficas interactivas para telemetría agroambiental
+  fl_chart: ^0.68.0
+
+  # Localización y formateo de fechas y números
+  intl: ^0.19.0
+  geolocator: ^14.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icons/
