@@ -12,7 +12,7 @@ if parent_dir not in sys.path:
 
 from app.core.config import settings
 from app.core.database import Base
-from app.models import Nodo, LecturaSensor
+from app.models import Nodo, LecturaSensor, Usuario, UbicacionUsuario
 
 config = context.config
 

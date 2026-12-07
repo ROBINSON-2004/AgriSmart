@@ -27,11 +27,15 @@ RUN if [ -d "/app/wheelhouse" ] && [ "$(ls -A /app/wheelhouse 2>/dev/null)" ]; t
         pip install --no-cache-dir -r requirements.txt; \
     fi
 
-# Copiar código fuente
+# Copiar código fuente, migraciones Alembic y script de arranque
+COPY alembic.ini /app/alembic.ini
+COPY alembic/ /app/alembic/
 COPY app/ /app/app/
+COPY entrypoint.sh /app/entrypoint.sh
 
 # Crear usuario sin privilegios para ejecución segura
 RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser \
+    && chmod +x /app/entrypoint.sh \
     && chown -R appuser:appgroup /app
 
 USER appuser
@@ -39,7 +43,7 @@ USER appuser
 EXPOSE 8000
 
 # Comprobación de salud interna de Docker
-HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/entrypoint.sh"]

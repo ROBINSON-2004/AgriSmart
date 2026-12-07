@@ -223,7 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     controller: _hostController,
                     decoration: const InputDecoration(
                       labelText: 'Dirección IP del Servidor',
-                      hintText: 'ej. 192.168.1.100',
+                      hintText: 'ej. 172.16.40.250',
                       prefixIcon: Icon(Icons.dns),
                     ),
                     keyboardType: TextInputType.text,

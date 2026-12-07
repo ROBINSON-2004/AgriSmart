@@ -46,11 +46,6 @@ services:
       PYTHONPATH: /app
     env_file:
       - .env
-    volumes:
-      - ./backend/app:/app/app
-      - ./backend/alembic:/app/alembic
-      - ./backend/tests:/app/tests
-      - ./backend/alembic.ini:/app/alembic.ini
     depends_on:
       postgres_db:
         condition: service_healthy
@@ -63,7 +58,7 @@ services:
       interval: 15s
       timeout: 5s
       retries: 3
-      start_period: 10s
+      start_period: 20s
 
 # ==============================================================================
 # RED INTERNA DOCKER AISLADA

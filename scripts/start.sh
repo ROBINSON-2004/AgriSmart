@@ -19,8 +19,23 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
-# Iniciar contenedores en segundo plano sin buscar en registros externos si existen localmente
-docker compose up -d
+# Cargar variables de entorno
+set -a
+# shellcheck disable=SC1091
+source .env
+set +a
+
+HOST_DISPLAY="${HOST_IP:-localhost}"
+API_PORT="${BACKEND_PORT:-8000}"
+PG_PORT="${POSTGRES_PORT:-5432}"
+BE_IMAGE="${BACKEND_IMAGE_TAG:-agrismart-backend:1.0.0}"
+
+# Iniciar contenedores en segundo plano (sin reconstruir si la imagen ya está cargada)
+if docker image inspect "${BE_IMAGE}" > /dev/null 2>&1; then
+    docker compose up -d --no-build
+else
+    docker compose up -d
+fi
 
 echo ""
 echo "[+] Contenedores arrancados. Esperando comprobación de salud..."
@@ -45,9 +60,12 @@ done
 echo ""
 if [ "$HEALTHY" = true ]; then
     echo "[✓] Todos los servicios se encuentran en estado HEALTHY."
-    echo "[✓] API disponible en: http://localhost:8000"
-    echo "[✓] PostgreSQL escuchando en el puerto 5432"
+    echo "[✓] API disponible en:       http://${HOST_DISPLAY}:${API_PORT}"
+    echo "[✓] Panel Admin en:          http://${HOST_DISPLAY}:${API_PORT}/admin"
+    echo "[✓] Documentación API en:    http://${HOST_DISPLAY}:${API_PORT}/docs"
+    echo "[✓] PostgreSQL en puerto:    ${PG_PORT}"
 else
     echo "[!] Tiempo de espera agotado. Verificando estado detallado:"
     docker compose ps
+    docker compose logs --tail=30 backend
 fi

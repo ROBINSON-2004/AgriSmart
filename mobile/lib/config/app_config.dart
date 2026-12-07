@@ -3,7 +3,7 @@ class AppConfig {
   static const String appVersion = '1.0.0';
 
   // Configuración de red por defecto para despliegue en LAN
-  static const String defaultHost = '192.168.1.100';
+  static const String defaultHost = '172.16.40.250';
   static const int defaultPort = 8000;
 
   // Timeouts para red local Wi-Fi (evita bloqueos si la señal es débil)

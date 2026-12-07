@@ -13,18 +13,32 @@ BUNDLE_FILE="${OUTPUT_DIR}/agrismart-docker-images.tar.gz"
 mkdir -p "${OUTPUT_DIR}"
 cd "${ROOT_DIR}"
 
+if [ -f .env ]; then
+    set -a
+    # shellcheck disable=SC1091
+    source .env
+    set +a
+fi
+
+PG_IMAGE="${POSTGRES_IMAGE_TAG:-postgres:16-alpine}"
+BE_IMAGE="${BACKEND_IMAGE_TAG:-agrismart-backend:1.0.0}"
+
 echo "======================================================================"
 echo "          EMPAQUETANDO IMÁGENES DOCKER PARA DESPLIEGUE OFFLINE"
 echo "======================================================================"
 
-echo "[1/4] Descargando imagen oficial de PostgreSQL 16..."
-docker pull postgres:16-alpine
+echo "[1/4] Verificando imagen oficial de PostgreSQL 16 (${PG_IMAGE})..."
+if ! docker image inspect "${PG_IMAGE}" > /dev/null 2>&1; then
+    docker pull "${PG_IMAGE}"
+else
+    echo "    -> Imagen ${PG_IMAGE} disponible localmente."
+fi
 
-echo "[2/4] Construyendo imagen local del backend FastAPI (Python 3.11)..."
+echo "[2/4] Construyendo imagen local del backend FastAPI (${BE_IMAGE})..."
 docker compose build backend
 
 echo "[3/4] Exportando y comprimiendo imágenes en ${BUNDLE_FILE}..."
-docker save postgres:16-alpine agrismart-backend:1.0.0 | gzip -c > "${BUNDLE_FILE}"
+docker save "${PG_IMAGE}" "${BE_IMAGE}" | gzip -c > "${BUNDLE_FILE}"
 
 echo "[4/4] Generando suma de verificación SHA-256..."
 cd "${OUTPUT_DIR}"
